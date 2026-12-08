@@ -1,0 +1,11 @@
+build/
+out/
+release/
+firmware/
+*.fw
+*.ts
+*.tlv
+*.log
+.vs/
+.yomiyasu/
+CMakeUserPresets.json

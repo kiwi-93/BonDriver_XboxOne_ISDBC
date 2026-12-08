@@ -1,0 +1,31 @@
+name: Build & Test (Windows MSVC)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure & Build (x64 + x86)
+        shell: pwsh
+        run: ./scripts/build.ps1 -Configuration Release -ExcludeFirmware -CleanReleaseDir
+
+      - name: Verify No Firmware in Release Artifacts
+        shell: pwsh
+        run: |
+          $fw = Get-ChildItem -Path out -Recurse -Filter "*.fw" -ErrorAction SilentlyContinue
+          if ($fw) {
+            throw "Unexpected firmware binaries found in release artifacts: $($fw.FullName -join ', ')"
+          }
+
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: BonDriver_XboxOne_ISDBC
+          path: out/

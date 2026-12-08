@@ -1,0 +1,1 @@
+# Inbox WinUSB uses OS-provided winusb.sys; only the generated .inf is hashed into .cat
