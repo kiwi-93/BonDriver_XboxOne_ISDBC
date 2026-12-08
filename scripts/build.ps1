@@ -37,6 +37,14 @@ $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Compon
 if (-not $vsPath) {
     throw "Visual Studio C++ x86/x64 build tools (Microsoft.VisualStudio.Component.VC.Tools.x86.x64) are not installed."
 }
+$vsVersion = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationVersion
+$vsMajor = if ($vsVersion -match '^(\d+)\.') { [int]$Matches[1] } else { 0 }
+$vsGenerator = switch ($vsMajor) {
+    18 { "Visual Studio 18 2026" }
+    17 { "Visual Studio 17 2022" }
+    16 { "Visual Studio 16 2019" }
+    default { "" }
+}
 
 $cmake = Find-CMake
 if (-not $cmake) {
@@ -44,7 +52,8 @@ if (-not $cmake) {
 }
 
 $ctest = Join-Path (Split-Path -Parent $cmake) "ctest.exe"
-Write-Host "Using VS:    $vsPath"
+Write-Host "Using VS:    $vsPath ($vsVersion)"
+Write-Host "Using Gen:   $(if ($vsGenerator) { $vsGenerator } else { '(CMake default)' })"
 Write-Host "Using CMake: $cmake"
 
 if ($CleanReleaseDir -and (Test-Path $OutDir)) {
@@ -64,8 +73,12 @@ foreach ($t in $targets) {
     $outDist  = Join-Path $OutDir $t.Arch
 
     Write-Host "`n=== Configuring $($t.Arch) ($Configuration) ==="
-    & $cmake -S $Root -B $buildDir -G "Visual Studio 17 2022" -A $t.CMakeArch `
-        "-DBUILD_DRIVER_INSTALLER=$($t.Installer)" -DBUILD_TESTS=ON
+    $cmakeArgs = @("-S", $Root, "-B", $buildDir)
+    if ($vsGenerator) {
+        $cmakeArgs += @("-G", $vsGenerator)
+    }
+    $cmakeArgs += @("-A", $t.CMakeArch, "-DBUILD_DRIVER_INSTALLER=$($t.Installer)", "-DBUILD_TESTS=ON")
+    & $cmake @cmakeArgs
     if ($LASTEXITCODE -ne 0) { throw "CMake configure failed for $($t.Arch)" }
 
     Write-Host "`n=== Building $($t.Arch) ($Configuration) ==="

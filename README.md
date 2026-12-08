@@ -1,5 +1,9 @@
 # BonDriver_XboxOne_ISDBC
 
+[![License: GPL v2](https://img.shields.io/badge/License-GPL%20v2-blue.svg)](LICENSE)
+[![WinUSB](https://img.shields.io/badge/WinUSB-enabled-brightgreen.svg)]()
+[![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-orange.svg)]()
+
 Microsoft Xbox One Digital TV Tuner (`045E:02D5`) を Windows の WinUSB 経由で制御し、日本のケーブルテレビ ISDB-C（64QAM / 256QAM、5.274 MS/s、6 MHz 帯域）の復調および `IBonDriver` / `IBonDriver2` / `IBonDriver3` インタフェース出力を行うドライバと診断 CLI の実装です。
 
 Linux カーネル向けパッチセット [kiwi-93/xbox-one-isdbc-dkms](https://github.com/kiwi-93/xbox-one-isdbc-dkms) のハードウェア修正（TDA18250 の 6 MHz ISDB-C IF フィルタと 3950 kHz IF 中心周波数修正、MN88472 の DVB-C Annex C 対応）をユーザー空間の WinUSB 実装として移植しています。
